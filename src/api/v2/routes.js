@@ -26,5 +26,15 @@ export const routes = [
   }],
   ['DELETE', /^\/api\/items\/([\w-]+)$/, (req, res, [id]) =>
     store.remove(id) ? respond(res, 204) : respond(res, 404, { code: 'not_found', message: `no item ${id}` })],
-  ['POST', /^\/api\/items$/, (req, res, _m, body) => respond(res, 201, store.create(body))],
+  ['PATCH', /^\/api\/items\/([\w-]+)$/, (req, res, [id], body) => {
+    const it = store.get(id);
+    if (!it) return respond(res, 404, { code: 'not_found', message: `no item ${id}` });
+    const q = body?.quantity;
+    if (!Number.isInteger(q) || q < 0) {
+      return respond(res, 400, { code: 'invalid_quantity', message: 'quantity must be an integer >= 0' });
+    }
+    it.quantity = q;
+    return respond(res, 200, it);
+  }],
+  ['POST',/^\/api\/items$/, (req, res, _m, body) => respond(res, 201, store.create(body))],
 ];
