@@ -44,6 +44,29 @@ test('deleting an unknown item is a 404 error', async () => {
   assert.equal(r.body.error.code, 'not_found');
 });
 
+test('updates item quantity', async () => {
+  const r = await call('PATCH', '/api/items/it_1', { quantity: 0 });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.data.quantity, 0);
+});
+
+test('rejects invalid quantities', async () => {
+  for (const quantity of [-1, 1.5, '3', null]) {
+    const r = await call('PATCH', '/api/items/it_1', { quantity });
+    assert.equal(r.status, 400);
+    assert.equal(r.body.error.code, 'invalid_quantity');
+  }
+  const r = await call('PATCH', '/api/items/it_1', {});
+  assert.equal(r.status, 400);
+  assert.equal(r.body.error.code, 'invalid_quantity');
+});
+
+test('patching an unknown item is a 404 error', async () => {
+  const r = await call('PATCH', '/api/items/nope', { quantity: 2 });
+  assert.equal(r.status, 404);
+  assert.equal(r.body.error.code, 'not_found');
+});
+
 test('creates an item', async () => {
   const r = await call('POST', '/api/items', { name: 'Salt', category: 'spices', quantity: 1 });
   assert.equal(r.status, 201);
