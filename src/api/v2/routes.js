@@ -4,6 +4,7 @@ import * as store from './store.js';
 // Order matters: specific paths before /api/items/:id.
 export const routes = [
   ['GET', /^\/api\/items$/, (req, res) => respond(res, 200, store.list())],
+  ['GET', /^\/api\/items\/count$/, (req, res) => respond(res, 200, { count: store.list().length })],
   ['GET', /^\/api\/items\/([\w-]+)$/, (req, res, [id]) => {
     const it = store.get(id);
     return it ? respond(res, 200, it) : respond(res, 404, { code: 'not_found', message: `no item ${id}` });

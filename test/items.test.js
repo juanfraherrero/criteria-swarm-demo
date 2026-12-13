@@ -8,6 +8,12 @@ test('lists active items only', async () => {
   assert.equal(r.body.data.length, 4);
 });
 
+test('counts active items only', async () => {
+  const r = await call('GET', '/api/items/count');
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body, { data: { count: 4 } });
+});
+
 test('unknown item is a 404 error', async () => {
   const r = await call('GET', '/api/items/nope');
   assert.equal(r.status, 404);
