@@ -3,7 +3,11 @@ import * as store from './store.js';
 
 // Order matters: specific paths before /api/items/:id.
 export const routes = [
-  ['GET', /^\/api\/items$/, (req, res) => respond(res, 200, store.list())],
+  ['GET', /^\/api\/items$/, (req, res) => {
+    const { category } = req.query ?? {};
+    const items = store.list();
+    return respond(res, 200, category === undefined ? items : items.filter((it) => it.category === category));
+  }],
   ['GET', /^\/api\/items\/count$/, (req, res) => respond(res, 200, { count: store.list().length })],
   ['GET', /^\/api\/items\/([\w-]+)$/, (req, res, [id]) => {
     const it = store.get(id);
