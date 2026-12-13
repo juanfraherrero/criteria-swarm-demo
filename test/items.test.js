@@ -44,6 +44,24 @@ test('deleting an unknown item is a 404 error', async () => {
   assert.equal(r.body.error.code, 'not_found');
 });
 
+test('low-stock defaults to threshold 1, sorted ascending, active only', async () => {
+  const r = await call('GET', '/api/items/low-stock');
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.data.map((i) => i.id), ['it_3', 'it_2']);
+});
+
+test('low-stock honors the threshold param', async () => {
+  const r = await call('GET', '/api/items/low-stock?threshold=4');
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.data.map((i) => i.id), ['it_3', 'it_2', 'it_1']);
+});
+
+test('low-stock rejects a non-numeric threshold', async () => {
+  const r = await call('GET', '/api/items/low-stock?threshold=abc');
+  assert.equal(r.status, 400);
+  assert.equal(r.body.error.code, 'bad_request');
+});
+
 test('updates item quantity', async () => {
   const r = await call('PATCH', '/api/items/it_1', { quantity: 0 });
   assert.equal(r.status, 200);
