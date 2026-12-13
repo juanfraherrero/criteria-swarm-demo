@@ -49,3 +49,25 @@ test('creates an item', async () => {
   assert.equal(r.status, 201);
   assert.equal(r.body.data.name, 'Salt');
 });
+
+for (const [label, payload] of [
+  ['missing name', { quantity: 1 }],
+  ['empty name', { name: '', quantity: 1 }],
+  ['blank name', { name: '   ', quantity: 1 }],
+  ['non-string name', { name: 5, quantity: 1 }],
+  ['missing quantity', { name: 'Salt' }],
+  ['negative quantity', { name: 'Salt', quantity: -1 }],
+  ['non-integer quantity', { name: 'Salt', quantity: 1.5 }],
+  ['string quantity', { name: 'Salt', quantity: '2' }],
+]) {
+  test(`rejects item with ${label}`, async () => {
+    const r = await call('POST', '/api/items', payload);
+    assert.equal(r.status, 400);
+    assert.equal(r.body.error.code, 'invalid_item');
+  });
+}
+
+test('accepts quantity 0', async () => {
+  const r = await call('POST', '/api/items', { name: 'Salt', quantity: 0 });
+  assert.equal(r.status, 201);
+});
