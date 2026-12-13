@@ -8,9 +8,12 @@ export const routes = [
     const items = store.list();
     return respond(res, 200, category === undefined ? items : items.filter((it) => it.category === category));
   }],
+  ['GET', /^\/api\/items\/count$/, (req, res) => respond(res, 200, { count: store.list().length })],
   ['GET', /^\/api\/items\/([\w-]+)$/, (req, res, [id]) => {
     const it = store.get(id);
     return it ? respond(res, 200, it) : respond(res, 404, { code: 'not_found', message: `no item ${id}` });
   }],
+  ['DELETE', /^\/api\/items\/([\w-]+)$/, (req, res, [id]) =>
+    store.remove(id) ? respond(res, 204) : respond(res, 404, { code: 'not_found', message: `no item ${id}` })],
   ['POST', /^\/api\/items$/, (req, res, _m, body) => respond(res, 201, store.create(body))],
 ];

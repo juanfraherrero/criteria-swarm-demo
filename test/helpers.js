@@ -13,7 +13,7 @@ export async function call(method, path, body) {
       headers: body ? { 'content-type': 'application/json' } : {},
       body: body ? JSON.stringify(body) : undefined,
     });
-    return { status: r.status, body: await r.json() };
+    return { status: r.status, body: r.status === 204 ? null : await r.json() };
   } finally {
     srv.close();
   }

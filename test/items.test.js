@@ -20,8 +20,26 @@ test('unknown category returns an empty list', async () => {
   assert.deepEqual(r.body.data, []);
 });
 
+test('counts active items only', async () => {
+  const r = await call('GET', '/api/items/count');
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body, { data: { count: 4 } });
+});
+
 test('unknown item is a 404 error', async () => {
   const r = await call('GET', '/api/items/nope');
+  assert.equal(r.status, 404);
+  assert.equal(r.body.error.code, 'not_found');
+});
+
+test('deletes an item', async () => {
+  const r = await call('DELETE', '/api/items/it_1');
+  assert.equal(r.status, 204);
+  assert.equal(r.body, null);
+});
+
+test('deleting an unknown item is a 404 error', async () => {
+  const r = await call('DELETE', '/api/items/nope');
   assert.equal(r.status, 404);
   assert.equal(r.body.error.code, 'not_found');
 });
