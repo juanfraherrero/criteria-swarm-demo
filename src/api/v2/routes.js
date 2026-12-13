@@ -9,5 +9,7 @@ export const routes = [
     const it = store.get(id);
     return it ? respond(res, 200, it) : respond(res, 404, { code: 'not_found', message: `no item ${id}` });
   }],
+  ['DELETE', /^\/api\/items\/([\w-]+)$/, (req, res, [id]) =>
+    store.remove(id) ? respond(res, 204) : respond(res, 404, { code: 'not_found', message: `no item ${id}` })],
   ['POST', /^\/api\/items$/, (req, res, _m, body) => respond(res, 201, store.create(body))],
 ];
