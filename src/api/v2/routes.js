@@ -9,6 +9,17 @@ export const routes = [
     return respond(res, 200, category === undefined ? items : items.filter((it) => it.category === category));
   }],
   ['GET', /^\/api\/items\/count$/, (req, res) => respond(res, 200, { count: store.list().length })],
+  ['GET', /^\/api\/items\/low-stock$/, (req, res) => {
+    const raw = req.query?.threshold;
+    const threshold = raw === undefined ? 1 : Number(raw);
+    if (raw === '' || !Number.isFinite(threshold)) {
+      return respond(res, 400, { code: 'bad_request', message: 'threshold must be a number' });
+    }
+    const items = store.list()
+      .filter((it) => it.quantity <= threshold)
+      .sort((a, b) => a.quantity - b.quantity);
+    return respond(res, 200, items);
+  }],
   ['GET', /^\/api\/items\/([\w-]+)$/, (req, res, [id]) => {
     const it = store.get(id);
     return it ? respond(res, 200, it) : respond(res, 404, { code: 'not_found', message: `no item ${id}` });
