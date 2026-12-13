@@ -14,6 +14,18 @@ test('unknown item is a 404 error', async () => {
   assert.equal(r.body.error.code, 'not_found');
 });
 
+test('deletes an item', async () => {
+  const r = await call('DELETE', '/api/items/it_1');
+  assert.equal(r.status, 204);
+  assert.equal(r.body, null);
+});
+
+test('deleting an unknown item is a 404 error', async () => {
+  const r = await call('DELETE', '/api/items/nope');
+  assert.equal(r.status, 404);
+  assert.equal(r.body.error.code, 'not_found');
+});
+
 test('creates an item', async () => {
   const r = await call('POST', '/api/items', { name: 'Salt', category: 'spices', quantity: 1 });
   assert.equal(r.status, 201);
