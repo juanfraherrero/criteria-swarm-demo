@@ -36,5 +36,13 @@ export const routes = [
     it.quantity = q;
     return respond(res, 200, it);
   }],
-  ['POST',/^\/api\/items$/, (req, res, _m, body) => respond(res, 201, store.create(body))],
+  ['POST', /^\/api\/items$/, (req, res, _m, body) => {
+    const ok = body !== null && typeof body === 'object' && !Array.isArray(body)
+      && typeof body.name === 'string' && body.name.trim() !== ''
+      && Number.isInteger(body.quantity) && body.quantity >= 0;
+    if (!ok) {
+      return respond(res, 400, { code: 'invalid_item', message: 'name must be non-empty and quantity an integer >= 0' });
+    }
+    return respond(res, 201, store.create(body));
+  }],
 ];
